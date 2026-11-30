@@ -6,7 +6,8 @@ Deployment template for a deep agent built with `create_deep_agent(...)`.
 
 - A deployable deep agent graph at `src/deep_agent/graph.py`.
 - Explicit workflow prompt (plan, delegate, critique, finalize).
-- Two predefined sub-agents (`researcher`, `critic`).
+- Three sub-agents (`general-purpose`, `researcher`, `critic`) sharing the persona
+  in `src/deep_agent/AGENTS.md`.
 - Human-in-the-loop interrupts on `execute` and `write_file`.
 - A `uv`-managed local workflow with a small `Makefile` wrapper and starter tests.
 
