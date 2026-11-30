@@ -461,6 +461,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "deepagents" },
+    { name = "httpx" },
     { name = "langchain-core" },
     { name = "langchain-deepseek" },
     { name = "langgraph" },
@@ -481,6 +482,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "deepagents", specifier = ">=0.7.8" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "langchain-core", specifier = ">=1.6.0" },
     { name = "langchain-deepseek", specifier = ">=1.2.0" },
     { name = "langgraph", specifier = ">=1.2.11" },
