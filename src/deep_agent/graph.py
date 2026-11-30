@@ -5,8 +5,10 @@ from __future__ import annotations
 import contextlib
 import os
 from datetime import UTC, datetime
+from pathlib import Path
 
 from deepagents import create_deep_agent
+from deepagents.middleware.subagents import GENERAL_PURPOSE_SUBAGENT
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import tool
 from langgraph_sdk.runtime import ServerRuntime
@@ -31,6 +33,17 @@ Workflow:
 """.strip()
 
 
+def _load_persona() -> str:
+    try:
+        return Path(__file__).with_name("AGENTS.md").read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
+
+
+PERSONA = _load_persona()
+EFFECTIVE_SYSTEM_PROMPT = "\n\n".join(filter(None, (PERSONA, SYSTEM_PROMPT)))
+
+
 @tool
 def utc_now() -> str:
     """Return the current UTC timestamp in ISO format."""
@@ -39,10 +52,17 @@ def utc_now() -> str:
 
 SUBAGENTS = [
     {
+        **GENERAL_PURPOSE_SUBAGENT,
+        "system_prompt": PERSONA + "\n\n" + GENERAL_PURPOSE_SUBAGENT["system_prompt"],
+        "tools": [utc_now],
+    },
+    {
         "name": "researcher",
         "description": "Use for evidence collection and source-grounded fact finding.",
         "system_prompt": (
-            "You are a focused researcher. Gather evidence, list assumptions, and "
+            PERSONA
+            + "\n\n"
+            + "You are a focused researcher. Gather evidence, list assumptions, and "
             "report contradictions clearly."
         ),
         "tools": [utc_now],
@@ -51,7 +71,9 @@ SUBAGENTS = [
         "name": "critic",
         "description": "Use for adversarial review of drafts and plans.",
         "system_prompt": (
-            "You are a critical reviewer. Find weak logic, untested assumptions, and "
+            PERSONA
+            + "\n\n"
+            + "You are a critical reviewer. Find weak logic, untested assumptions, and "
             "missing constraints."
         ),
         "tools": [utc_now],
@@ -64,7 +86,7 @@ def _build_agent(backend=None):
         model=DEFAULT_MODEL,
         tools=[utc_now],
         backend=backend,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=EFFECTIVE_SYSTEM_PROMPT,
         subagents=SUBAGENTS,
         # You can disable these if you want to run without interrupts
         interrupt_on={"execute": True, "write_file": True},
